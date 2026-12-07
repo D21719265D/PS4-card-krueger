@@ -2,7 +2,7 @@
 
 Problem Set 4, Empirical Methods (22MO0010), University of Zurich, HS 2026.
 
-Website: https://USERNAME.github.io/REPOSITORY/
+Website: https://d21719265d.github.io/PS4-card-krueger/
 
 The website presents the main research question and findings of Card and Krueger (1994) for a general audience. It builds on our replication in Problem Set 3: https://github.com/D21719265D/ps3-card-krueger
 
