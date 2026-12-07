@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empirical Methods PS4: Card &amp; Krueger (1994)</title>
+<style>
+  :root {
+    --surface: #ffffff;
+    --page: #f6f7f9;
+    --text: #191919;
+    --text-2: #555b63;
+    --line: #dfe3e8;
+    --grid: #eceff2;
+    --nj: #257de0;      /* New Jersey: categorical slot 1 */
+    --pa: #f47230;      /* Pennsylvania: categorical slot 2 */
+    --accent-bg: #eef5fd;
+    --warn-bg: #fff6e5;
+    --warn-line: #f2a600;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  .top { padding: 22px 0 0; }
+  .kicker { font-size: 13px; color: var(--text-2); letter-spacing: .02em; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 4px 0 14px; }
+  nav { display: flex; gap: 4px; }
+  nav button {
+    font: inherit; font-size: 15px; background: none; border: 0; cursor: pointer;
+    padding: 10px 16px; color: var(--text-2); border-bottom: 3px solid transparent;
+  }
+  nav button[aria-selected="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--nj); }
+  nav button:focus-visible { outline: 2px solid var(--nj); outline-offset: -2px; }
+  main { padding: 28px 0 48px; }
+  section[role="tabpanel"][hidden] { display: none; }
+  h2 { font-size: 24px; line-height: 1.3; margin: 0 0 6px; }
+  .lead { font-size: 18px; color: var(--text-2); margin: 0 0 22px; }
+  h3 { font-size: 18px; margin: 28px 0 8px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+  .summary { background: var(--accent-bg); border-color: #c9def7; }
+  .summary h3 { margin-top: 0; }
+  .summary dl { margin: 0; display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; }
+  .summary dt { font-weight: 600; }
+  .summary dd { margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .stat b { display: block; font-size: 28px; line-height: 1.2; }
+  .stat span { color: var(--text-2); font-size: 14px; }
+  .links a { color: var(--nj); }
+  ul.plain { padding-left: 20px; margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--surface); }
+  th, td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { border-bottom: 2px solid var(--text); font-weight: 600; }
+  tbody tr.key td { font-weight: 600; }
+  tbody tr.se td { color: var(--text-2); font-size: 14px; padding-top: 0; }
+  td.tip { cursor: help; text-decoration: underline dotted var(--text-2); text-underline-offset: 3px; }
+  .note { font-size: 14px; color: var(--text-2); margin-top: 10px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-bottom: 16px; }
+  .control label.title { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg button {
+    font: inherit; font-size: 14px; border: 0; background: none; padding: 7px 12px; cursor: pointer; color: var(--text);
+    border-right: 1px solid var(--line);
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--text); color: #fff; }
+  select { font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 6px; }
+  .readout .big { font-size: 30px; font-weight: 700; }
+  .readout .sub { color: var(--text-2); font-size: 15px; }
+  .warn { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 8px 12px; font-size: 14px; margin: 8px 0 0; border-radius: 4px; }
+  .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; margin-top: 16px; }
+  .chart-title { font-weight: 600; font-size: 15px; margin: 0 0 2px; }
+  .chart-sub { font-size: 13px; color: var(--text-2); margin: 0 0 8px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: inherit; fill: var(--text-2); font-size: 12px; }
+  svg .lbl { fill: var(--text); font-size: 14px; }
+  #forest text { font-size: 14px; }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-2); margin-top: 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+  #tooltip {
+    position: fixed; pointer-events: none; background: var(--text); color: #fff; font-size: 13px; line-height: 1.4;
+    padding: 8px 10px; border-radius: 6px; max-width: 280px; opacity: 0; transition: opacity .1s; z-index: 10;
+  }
+  ol.questions { padding-left: 22px; }
+  ol.questions li { margin-bottom: 16px; }
+  .level { display: inline-block; font-size: 12px; font-weight: 600; color: var(--text-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin-left: 6px; }
+  footer { font-size: 13px; color: var(--text-2); border-top: 1px solid var(--line); padding: 18px 0 30px; }
+  footer a { color: var(--text-2); }
+  @media (max-width: 760px) {
+    .stats, .grid2 { grid-template-columns: 1fr; }
+    .summary dl { grid-template-columns: 1fr; gap: 2px; }
+    .summary dd { margin-bottom: 10px; }
+    nav button { padding: 10px 10px; }
+    .seg { display: flex; flex-direction: column; width: 100%; }
+    .seg button { border-right: 0; border-bottom: 1px solid var(--line); text-align: left; }
+    .seg button:last-child { border-bottom: 0; }
+    .control { width: 100%; }
+    select { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="kicker">Empirical Methods, University of Zurich, HS 2026 &middot; Problem Set 4</div>
+    <h1>Did a higher minimum wage cost jobs? A replication of Card and Krueger (1994)</h1>
+    <nav role="tablist" aria-label="Sections">
+      <button role="tab" id="tab-study" aria-controls="study" aria-selected="true">The Study</button>
+      <button role="tab" id="tab-results" aria-controls="results" aria-selected="false">Results</button>
+      <button role="tab" id="tab-explore" aria-controls="explore" aria-selected="false">Explore the Data</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ TAB 1: THE STUDY ============ -->
+  <section role="tabpanel" id="study" aria-labelledby="tab-study">
+    <h2>New Jersey raised its minimum wage, and jobs did not disappear</h2>
+    <p class="lead">Economics textbooks predict that a higher minimum wage makes low-wage workers more expensive, so employers hire fewer of them. Card and Krueger tested this prediction with a natural experiment in the fast-food industry.</p>
+
+    <div class="card summary">
+      <h3>Paper summary</h3>
+      <dl>
+        <dt>Research question</dt>
+        <dd>Does a higher minimum wage reduce employment in fast-food restaurants, a sector where many workers earn close to the minimum?</dd>
+        <dt>The experiment</dt>
+        <dd>On April 1, 1992, New Jersey raised its minimum wage from $4.25 to $5.05 per hour (+18.8%). Neighboring Pennsylvania kept $4.25. The two states are similar, so Pennsylvania shows what would likely have happened in New Jersey without the increase.</dd>
+        <dt>Data</dt>
+        <dd>A telephone survey of 410 Burger King, KFC, Roy Rogers and Wendy's restaurants, once shortly before the increase (February to March 1992) and once about eight months after it (November to December 1992).</dd>
+        <dt>How it works</dt>
+        <dd>Compare how employment changed in New Jersey with how it changed in Pennsylvania over the same period. Anything that hit both states, such as the economy or the season, cancels out.</dd>
+        <dt>Main takeaway</dt>
+        <dd>Employment did <b>not</b> fall in New Jersey. Relative to Pennsylvania, it rose by about 2.75 full-time equivalent workers per restaurant (about 13%). The data rule out the large job losses the textbook model predicts.</dd>
+        <dt>What we add</dt>
+        <dd>Pennsylvania restaurants started with more workers. Once we account for this, the positive effect shrinks to about 0.85 workers and is no longer statistically clear. The safest conclusion: no evidence of job losses, but also no strong evidence of job gains.</dd>
+      </dl>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>+18.8%</b><span>increase in New Jersey's minimum wage ($4.25 to $5.05)</span></div>
+      <div class="stat"><b>410</b><span>fast-food restaurants surveyed in both states</span></div>
+      <div class="stat"><b>+2.75</b><span>full-time equivalent workers per New Jersey restaurant, relative to Pennsylvania</span></div>
+    </div>
+
+    <h3>A note on the unit</h3>
+    <p>Employment is measured in <b>full-time equivalent (FTE)</b> workers: full-time employees and managers count as one, part-time employees count as one half. An average restaurant had about 20 FTE workers.</p>
+
+    <h3>Sources</h3>
+    <ul class="plain links">
+      <li>Original paper: Card, D., &amp; Krueger, A. B. (1994). Minimum wages and employment: A case study of the fast-food industry in New Jersey and Pennsylvania. <i>American Economic Review, 84</i>(4), 772&ndash;793. <a href="https://www.jstor.org/stable/2118030" target="_blank" rel="noopener">Read it on JSTOR</a></li>
+      <li>Original data: <a href="https://davidcard.berkeley.edu/data_sets.html" target="_blank" rel="noopener">David Card's website</a></li>
+      <li>Our full replication report and code (Problem Set 3): <a href="https://github.com/D21719265D/ps3-card-krueger" target="_blank" rel="noopener">GitHub repository</a></li>
+    </ul>
+  </section>
+
+  <!-- ============ TAB 2: RESULTS ============ -->
+  <section role="tabpanel" id="results" aria-labelledby="tab-results" hidden>
+    <h2>New Jersey restaurants gained workers, not lost them</h2>
+    <p class="lead">Across all five ways of measuring the effect, the estimate is positive. None of them points to job losses.</p>
+
+    <p>The table compares how employment changed in each restaurant between the two surveys. The first two columns ask a simple question: did New Jersey restaurants change differently from Pennsylvania restaurants? The answer is yes, by about <b>+2.3 workers</b>, with or without accounting for the chain and the type of ownership.</p>
+    <p>The last three columns use a sharper measure, the <b>wage gap</b>: how much a restaurant had to raise its starting wage to reach the new minimum. A restaurant paying $4.25 before the increase had a wage gap of about 0.19 (19%). Restaurants that had to raise wages more did not lose workers. If anything, they gained some.</p>
+    <p>A word of caution: the New Jersey effect is just short of the usual 5% significance threshold (p = 0.052), and the wage-gap effect becomes uncertain once we compare restaurants within the same region (column v).</p>
+
+    <h3>Change in employment per restaurant</h3>
+    <div class="card" style="padding:8px 12px 14px; overflow-x:auto">
+      <table id="table2" aria-describedby="table2-note">
+        <thead>
+          <tr><th>Explanatory variable</th><th>(i)</th><th>(ii)</th><th>(iii)</th><th>(iv)</th><th>(v)</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="table2-note">Dependent variable: change in FTE employment per restaurant between the two surveys. Ordinary least squares, standard errors in parentheses, 357 restaurants with complete data. Replication of Card and Krueger (1994), Table 4; Table 2 in our Problem Set 3 report. Column (v) follows the authors' original code and omits the ownership control. Hover over the row labels for an explanation.</p>
+  </section>
+
+  <!-- ============ TAB 3: EXPLORE ============ -->
+  <section role="tabpanel" id="explore" aria-labelledby="tab-explore" hidden>
+    <h2>How sure can we be? Try it yourself</h2>
+    <p class="lead">Change what the comparison accounts for, or look at only some of the restaurants, and see how the estimated effect moves.</p>
+
+    <div class="controls" role="group" aria-label="Chart settings">
+      <div class="control">
+        <label class="title" id="spec-label">What the comparison accounts for</label>
+        <div class="seg" id="spec" aria-labelledby="spec-label">
+          <button data-spec="none" aria-pressed="true">Nothing (simple comparison)</button>
+          <button data-spec="controls" aria-pressed="false">Chain and ownership</button>
+          <button data-spec="initial" aria-pressed="false">Initial number of workers</button>
+        </div>
+      </div>
+      <div class="control">
+        <label class="title" for="sample">Which restaurants</label>
+        <select id="sample">
+          <option value="all">All restaurants</option>
+          <option value="bk">Burger King only</option>
+          <option value="kfc">KFC only</option>
+          <option value="roys">Roy Rogers only</option>
+          <option value="wendys">Wendy's only</option>
+          <option value="franchise">Franchised restaurants only</option>
+          <option value="company">Company-owned restaurants only</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="readout" aria-live="polite">
+        <span class="big" id="ro-est"></span>
+        <span class="sub" id="ro-text"></span>
+      </div>
+      <div id="ro-warn"></div>
+
+      <div class="grid2">
+        <div>
+          <p class="chart-title">Estimated effect in each group of restaurants</p>
+          <p class="chart-sub">Dot: estimate in workers per restaurant. Bar: 95% confidence interval. Right of zero = more jobs in New Jersey.</p>
+          <svg id="forest" viewBox="0 0 560 300" role="img" aria-label="Estimated effect with confidence intervals by group of restaurants"></svg>
+        </div>
+        <div>
+          <p class="chart-title" id="lines-title">Average workers per restaurant</p>
+          <p class="chart-sub">Raw averages before and after the increase, for the selected restaurants.</p>
+          <svg id="lines" viewBox="0 0 380 300" role="img" aria-label="Average employment before and after in New Jersey and Pennsylvania"></svg>
+          <p class="chart-sub" id="lines-note" hidden>The gap in this chart is the simple comparison. The number at the top also accounts for the selected characteristics, so the two can differ.</p>
+          <div class="legend">
+            <span><i style="border-color:var(--nj)"></i>New Jersey</span>
+            <span><i style="border-color:var(--pa)"></i>Pennsylvania</span>
+            <span><i style="border-color:var(--nj);border-top-style:dashed"></i>New Jersey if it had followed Pennsylvania</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">"Chain and ownership" and "initial number of workers" add these characteristics as controls in the regression of the employment change on a New Jersey indicator (Table 2, columns i and ii, and the extension in our Problem Set 3 report). All numbers are produced by <code>code/build_website_data.R</code> from the original data.</p>
+
+    <h3>Exam-style questions</h3>
+    <p>Use the table in <a href="#results">Results</a> and the charts above.</p>
+    <ol class="questions">
+      <li><span class="level">Interpretation</span><br>
+        Consider column (i) of the results table. Interpret the coefficient on the New Jersey indicator (2.33, standard error 1.19). Is it statistically significant at the 5% level? Is it economically significant, given that the average New Jersey restaurant employed about 20.5 FTE workers before the increase?</li>
+      <li><span class="level">Precision</span><br>
+        Select a single chain in the chart. What happens to the confidence interval, and why? Use the formula for the variance of the OLS estimator to explain your answer. Does a different point estimate for one chain mean that the minimum wage affected this chain differently?</li>
+      <li><span class="level">Assumptions</span><br>
+        Before the increase, Pennsylvania restaurants employed 2.89 more FTE workers than New Jersey restaurants. Which assumption must hold for the estimate to be causal, and in which direction would a temporary employment boost in Pennsylvania bias it? A friend says: "Once you account for the initial number of workers, the effect falls to 0.85 and is insignificant, so the minimum wage had no effect at all." Do you agree?</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Replication project for Empirical Methods (University of Zurich, HS 2026). Data: Card and Krueger (1994). Code: <a href="https://github.com/D21719265D/ps3-card-krueger">Problem Set 3 repository</a>.
+  </div>
+</footer>
+
+<div id="tooltip" role="tooltip"></div>
+
+<script src="results.js"></script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const f2 = x => x.toFixed(2);
+  const signed = x => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(2);
+
+  /* ---------- tooltip ---------- */
+  const tip = document.getElementById("tooltip");
+  function showTip(html, ev) {
+    tip.innerHTML = html; tip.style.opacity = 1; moveTip(ev);
+  }
+  function moveTip(ev) {
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - pad;
+    if (y + h > window.innerHeight - 8) y = ev.clientY - h - pad;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.style.opacity = 0; }
+  function bindTip(el, html) {
+    el.addEventListener("mouseenter", e => showTip(typeof html === "function" ? html() : html, e));
+    el.addEventListener("mousemove", moveTip);
+    el.addEventListener("mouseleave", hideTip);
+  }
+
+  /* ---------- tabs ---------- */
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  function openTab(id, push) {
+    tabs.forEach(t => {
+      const on = t.getAttribute("aria-controls") === id;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (push) history.replaceState(null, "", "#" + id);
+    window.scrollTo(0, 0);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => openTab(t.getAttribute("aria-controls"), true));
+    t.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  document.addEventListener("click", e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a && document.getElementById(a.getAttribute("href").slice(1))) {
+      e.preventDefault(); openTab(a.getAttribute("href").slice(1), true);
+    }
+  });
+  const fromHash = () => {
+    const h = location.hash.slice(1);
+    openTab(["study", "results", "explore"].includes(h) ? h : "study", false);
+  };
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+
+  /* ---------- Table 2 ---------- */
+  const T = RESULTS.table2;
+  const rowsSpec = [
+    { label: "New Jersey (1 = yes)", tip: "Equals 1 for restaurants in New Jersey, where the minimum wage rose, and 0 for Pennsylvania. The coefficient is the extra change in workers per restaurant in New Jersey.", cols: [0, 1] },
+    { label: "Wage gap", tip: "How much a New Jersey restaurant had to raise its starting wage to reach $5.05, as a share of its old wage (0 in Pennsylvania). A restaurant paying $4.25 has a wage gap of about 0.19.", cols: [2, 3, 4] }
+  ];
+  const tbody = document.querySelector("#table2 tbody");
+  rowsSpec.forEach(r => {
+    const tr = document.createElement("tr"); tr.className = "key";
+    const trs = document.createElement("tr"); trs.className = "se";
+    const td0 = document.createElement("td"); td0.textContent = r.label; td0.className = "tip"; bindTip(td0, r.tip);
+    tr.appendChild(td0); trs.appendChild(document.createElement("td"));
+    for (let c = 0; c < 5; c++) {
+      const td = document.createElement("td"), tds = document.createElement("td");
+      if (r.cols.includes(c)) {
+        td.textContent = f2(T[c].est); tds.textContent = "(" + f2(T[c].se) + ")";
+        bindTip(td, `Estimate ${f2(T[c].est)}, standard error ${f2(T[c].se)}<br>p-value ${T[c].p.toFixed(3)}`);
+      } else { td.textContent = "–"; }
+      tr.appendChild(td); trs.appendChild(tds);
+    }
+    tbody.appendChild(tr); tbody.appendChild(trs);
+  });
+  [
+    ["Chain controls", ["No", "Yes", "No", "Yes", "Yes"], "Indicators for Burger King, KFC, Roy Rogers and Wendy's."],
+    ["Ownership control", ["No", "Yes", "No", "Yes", "No"], "Indicator for restaurants owned by the company rather than a franchisee."],
+    ["Regional controls", ["No", "No", "No", "No", "Yes"], "Indicators for regions within New Jersey and Pennsylvania, so restaurants are compared within the same area."],
+    ["Restaurants", T.map(t => String(t.n)), "Restaurants with valid employment and wage data in both surveys."]
+  ].forEach(([label, vals, t]) => {
+    const tr = document.createElement("tr");
+    const td0 = document.createElement("td"); td0.textContent = label; td0.className = "tip"; bindTip(td0, t);
+    tr.appendChild(td0);
+    vals.forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+
+  /* ---------- Explore: charts ---------- */
+  const NAMES = { all: "All restaurants", bk: "Burger King", kfc: "KFC", roys: "Roy Rogers", wendys: "Wendy's", franchise: "Franchised", company: "Company-owned" };
+  const SPEC_TEXT = { none: "simple comparison", controls: "accounting for chain and ownership", initial: "accounting for the initial number of workers" };
+  const ORDER = ["all", "bk", "kfc", "roys", "wendys", "franchise", "company"];
+  let spec = "none", sample = "all";
+
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function drawForest() {
+    const svg = document.getElementById("forest"); svg.innerHTML = "";
+    const W = 560, H = 300, L = 120, R = 70, Tp = 14, B = 34;
+    const data = RESULTS.chart[spec];
+    // fixed axis across all settings, so widths stay comparable
+    const xmin = -8, xmax = 12;
+    const x = v => L + (v - xmin) / (xmax - xmin) * (W - L - R);
+    const rowH = (H - Tp - B) / ORDER.length;
+    for (let v = xmin; v <= xmax; v += 4) {
+      el("line", { x1: x(v), x2: x(v), y1: Tp, y2: H - B, stroke: v === 0 ? "#191919" : "var(--grid)", "stroke-width": v === 0 ? 1.2 : 1 }, svg);
+      const t = el("text", { x: x(v), y: H - B + 18, "text-anchor": "middle" }, svg); t.textContent = v > 0 ? "+" + v : v;
+    }
+    const ax = el("text", { x: x((xmin + xmax) / 2), y: H - 2, "text-anchor": "middle" }, svg);
+    ax.textContent = "Effect on workers per restaurant";
+    // separator between chains and ownership groups
+    el("line", { x1: 8, x2: W - 8, y1: Tp + rowH * 5, y2: Tp + rowH * 5, stroke: "var(--line)", "stroke-dasharray": "3 3" }, svg);
+
+    ORDER.forEach((k, i) => {
+      const d = data[k], cy = Tp + rowH * (i + .5), sel = k === sample;
+      const g = el("g", { style: "cursor:pointer", opacity: sel ? 1 : 0.45 }, svg);
+      el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: sel ? "var(--accent-bg)" : "transparent" }, g);
+      const lab = el("text", { x: 8, y: cy + 4, class: "lbl", "font-weight": sel ? 700 : 400 }, g); lab.textContent = NAMES[k];
+      const lo = Math.max(d.lo, xmin), hi = Math.min(d.hi, xmax);
+      el("line", { x1: x(lo), x2: x(hi), y1: cy, y2: cy, stroke: "var(--nj)", "stroke-width": 3, "stroke-linecap": "round" }, g);
+      el("circle", { cx: x(d.est), cy: cy, r: 6, fill: "var(--nj)", stroke: "#fff", "stroke-width": 2 }, g);
+      const n = el("text", { x: W - 4, y: cy + 4, "text-anchor": "end" }, g); n.textContent = "n = " + d.n;
+      bindTip(g, () => `<b>${NAMES[k]}</b> (${SPEC_TEXT[spec]})<br>Effect: ${signed(d.est)} workers<br>95% interval: ${signed(d.lo)} to ${signed(d.hi)}<br>p-value: ${d.p.toFixed(3)}<br>${d.n_nj} New Jersey and ${d.n_pa} Pennsylvania restaurants`);
+      g.addEventListener("click", () => { sample = k; document.getElementById("sample").value = k; update(); });
+    });
+  }
+
+  function drawLines() {
+    const svg = document.getElementById("lines"); svg.innerHTML = "";
+    const d = RESULTS.chart[spec][sample];
+    const W = 380, H = 300, L = 40, R = 24, Tp = 16, B = 34;
+    const cf = d.nj_before + (d.pa_after - d.pa_before);
+    const vals = [d.pa_before, d.pa_after, d.nj_before, d.nj_after, cf];
+    let ymin = Math.floor(Math.min(...vals) / 2) * 2 - 2, ymax = Math.ceil(Math.max(...vals) / 2) * 2 + 2;
+    if (ymin < 0) ymin = 0;
+    const xs = [L + 50, W - R - 50];
+    const y = v => Tp + (ymax - v) / (ymax - ymin) * (H - Tp - B);
+    const step = (ymax - ymin) > 16 ? 4 : 2;
+    for (let v = ymin; v <= ymax; v += step) {
+      el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+      const t = el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, svg); t.textContent = v;
+    }
+    ["Before (Feb–Mar 1992)", "After (Nov–Dec 1992)"].forEach((s, i) => {
+      const t = el("text", { x: xs[i], y: H - B + 20, "text-anchor": "middle" }, svg); t.textContent = s;
+    });
+    // counterfactual
+    el("line", { x1: xs[0], x2: xs[1], y1: y(d.nj_before), y2: y(cf), stroke: "var(--nj)", "stroke-width": 2, "stroke-dasharray": "6 5", opacity: .8 }, svg);
+    [["Pennsylvania", d.pa_before, d.pa_after, "var(--pa)", d.n_pa], ["New Jersey", d.nj_before, d.nj_after, "var(--nj)", d.n_nj]].forEach(([name, b, a, col, n]) => {
+      el("line", { x1: xs[0], x2: xs[1], y1: y(b), y2: y(a), stroke: col, "stroke-width": 2 }, svg);
+      [[b, 0, "Before"], [a, 1, "After"]].forEach(([v, i, when]) => {
+        const c = el("circle", { cx: xs[i], cy: y(v), r: 6, fill: col, stroke: "#fff", "stroke-width": 2, style: "cursor:default" }, svg);
+        const hit = el("circle", { cx: xs[i], cy: y(v), r: 14, fill: "transparent" }, svg);
+        bindTip(hit, `<b>${name}</b>, ${when.toLowerCase()}<br>${f2(v)} FTE workers per restaurant<br>${n} restaurants`);
+      });
+    });
+    const gap = d.nj_after - cf;
+    const hit = el("line", { x1: xs[1], x2: xs[1], y1: y(cf), y2: y(d.nj_after), stroke: "transparent", "stroke-width": 16 }, svg);
+    bindTip(hit, `Gap between New Jersey and its "Pennsylvania trend": ${signed(gap)} workers.<br>This is the simple comparison.`);
+    el("line", { x1: xs[1] + 12, x2: xs[1] + 12, y1: y(cf), y2: y(d.nj_after), stroke: "#191919", "stroke-width": 1.2 }, svg);
+    const gl = el("text", { x: xs[1] + 16, y: (y(cf) + y(d.nj_after)) / 2 + 4, class: "lbl" }, svg);
+    gl.textContent = signed(gap);
+    document.getElementById("lines-title").textContent = "Average workers per restaurant: " + NAMES[sample];
+  }
+
+  function updateReadout() {
+    const d = RESULTS.chart[spec][sample];
+    document.getElementById("ro-est").textContent = signed(d.est) + " workers";
+    document.getElementById("ro-text").textContent =
+      `per New Jersey restaurant relative to Pennsylvania (${SPEC_TEXT[spec]}; group: ${NAMES[sample]}). ` +
+      `95% confidence interval ${signed(d.lo)} to ${signed(d.hi)} (n = ${d.n}).`;
+    const w = document.getElementById("ro-warn");
+    w.innerHTML = d.n_pa < 20
+      ? `<p class="warn">Only ${d.n_pa} Pennsylvania restaurants in this group. With so few comparison restaurants, the estimate is very imprecise.</p>`
+      : "";
+  }
+
+  function update() {
+    document.querySelectorAll("#spec button").forEach(b => b.setAttribute("aria-pressed", b.dataset.spec === spec));
+    updateReadout(); drawForest(); drawLines();
+    document.getElementById("lines-note").hidden = spec === "none";
+  }
+  document.querySelectorAll("#spec button").forEach(b => b.addEventListener("click", () => { spec = b.dataset.spec; update(); }));
+  document.getElementById("sample").addEventListener("change", e => { sample = e.target.value; update(); });
+  update();
+})();
+</script>
+</body>
+</html>
