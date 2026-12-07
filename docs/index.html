@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Empirical Methods PS4: Card &amp; Krueger (1994)</title>
+<title>Higher minimum wage, fewer jobs? | Card &amp; Krueger (1994)</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
@@ -99,6 +99,7 @@
   svg .lbl { fill: var(--text); font-size: 14px; }
   #lines text, #precision text { font-size: 14px; }
   #lines .lbl, #precision .lbl { font-size: 15px; }
+  .mobile-only { display: none !important; }
   .legend { display: flex; gap: 16px; font-size: 13px; color: var(--text-2); margin-top: 6px; flex-wrap: wrap; }
   .legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
   #tooltip {
@@ -117,6 +118,7 @@
     nav button { padding: 10px 10px; }
     h1 { font-size: 27px; }
     .eq { grid-template-columns: 1fr; }
+    .mobile-only { display: flex !important; }
     .eq .op { text-align: center; line-height: 1; }
   }
 </style>
@@ -126,7 +128,7 @@
   <div class="wrap top">
     <div class="kicker">Empirical Methods, University of Zurich, HS 2026 &middot; Problem Set 4</div>
     <h1>Higher minimum wage, fewer jobs?</h1>
-    <p class="subtitle">An interactive look at Card and Krueger (1994), the natural experiment in New Jersey's fast-food restaurants.</p>
+    <p class="subtitle">In 1992, New Jersey raised its minimum wage and neighboring Pennsylvania did not. Fast-food jobs in New Jersey did not fall: they held up better than in Pennsylvania. An interactive look at Card and Krueger (1994).</p>
     <nav role="tablist" aria-label="Sections">
       <button role="tab" id="tab-study" aria-controls="study" aria-selected="true">The Study</button>
       <button role="tab" id="tab-results" aria-controls="results" aria-selected="false">Results</button>
@@ -154,7 +156,7 @@
         <dt>How it works</dt>
         <dd>Compare how employment changed in New Jersey with how it changed in Pennsylvania over the same period. Anything that hit both states, such as the economy or the season, cancels out.</dd>
         <dt>Main takeaway</dt>
-        <dd>Employment did <b>not</b> fall in New Jersey. Relative to Pennsylvania, it rose by about 2.75 full-time equivalent workers per restaurant (about 13%). The data rule out the large job losses the textbook model predicts. <a href="#results">See the results</a></dd>
+        <dd>Employment did <b>not</b> fall in New Jersey. Relative to Pennsylvania, it rose by about 2.3 to 2.8 full-time equivalent workers per restaurant (11 to 13%), depending on which restaurants are compared. The data rule out the large job losses the textbook model predicts. <a href="#results">See the results</a></dd>
         <dt>What we add</dt>
         <dd>Pennsylvania restaurants started with more workers. Once we account for this, the positive effect shrinks to about 0.85 workers and is no longer statistically clear. The safest conclusion: no evidence of job losses, but also no strong evidence of job gains. <a href="#explore">Explore the data yourself</a></dd>
       </dl>
@@ -180,7 +182,7 @@
   <!-- ============ TAB 2: RESULTS ============ -->
   <section role="tabpanel" id="results" aria-labelledby="tab-results" hidden>
     <h2>New Jersey restaurants gained workers, not lost them</h2>
-    <p class="lead">In all five specifications the estimated effect is positive. None of them points to job losses.</p>
+    <p class="lead">In all five versions of the analysis the estimated effect is positive. None of them points to job losses.</p>
 
     <p><b>Columns (i) and (ii)</b> compare the change in employment in New Jersey restaurants with the change in Pennsylvania restaurants. New Jersey restaurants gained about <b>2.3 workers</b> more, with or without accounting for the chain and the type of ownership. This is about 11% of a New Jersey restaurant's initial employment. The estimate is just short of the usual 5% significance threshold (p = 0.052 and 0.055).</p>
     <p><b>Columns (iii) to (v)</b> measure how strongly each restaurant was affected, using the <b>wage gap</b>: the percentage increase a restaurant needed to reach the new minimum wage. A restaurant that paid $4.25 before had a wage gap of about 0.19. With the coefficient of 15.65 in column (iii), such a restaurant gained about <b>2.9 workers</b> compared with a restaurant that did not need to raise wages. This effect is statistically significant in columns (iii) and (iv), but not once regional controls are added in column (v) (p = 0.108).</p>
@@ -215,6 +217,7 @@
         <button role="radio" data-sample="franchise" aria-checked="false">Franchised</button>
         <button role="radio" data-sample="company" aria-checked="false">Company-owned</button>
       </div>
+      <div class="legend mobile-only" aria-hidden="true"><span><i style="border-color:var(--pa)"></i>Pennsylvania</span><span><i style="border-color:var(--nj)"></i>New Jersey</span><span><i style="border-color:var(--nj);border-top-style:dashed"></i>New Jersey without the increase</span></div>
       <svg id="lines" viewBox="0 0 760 340" role="img" aria-label="Average employment before and after in New Jersey and Pennsylvania"></svg>
       <p class="key-idea"><b>How to read this:</b> what counts is not whether the lines go up or down, but whether New Jersey did better or worse than Pennsylvania over the same months.</p>
       <div class="eq" aria-live="polite">
@@ -249,7 +252,7 @@
       <li><span class="level">Precision</span><br>
         The chart "How precise is this estimate?" shows that the 95% confidence interval for KFC restaurants (74 restaurants) is almost twice as wide as for all restaurants (357 restaurants). Explain why, using the formula for the variance of the OLS estimator. Does the negative estimate for KFC mean that the minimum wage affected KFC restaurants differently?</li>
       <li><span class="level">Assumptions</span><br>
-        Before the increase, Pennsylvania restaurants employed 2.89 more FTE workers than New Jersey restaurants. Which assumption must hold for the estimate to be causal, and in which direction would a temporary employment boost in Pennsylvania bias it? A friend says: "Once you account for the initial number of workers, the effect falls to 0.85 and is insignificant, so the minimum wage had no effect at all." Do you agree?</li>
+        The chart shows that before the increase, Pennsylvania restaurants employed about 3 more FTE workers than New Jersey restaurants (23.6 versus 20.5). Which assumption must hold for the estimate to be causal, and in which direction would a temporary employment boost in Pennsylvania bias it? A friend says: "Once you account for the initial number of workers, the effect falls to 0.85 and is insignificant, so the minimum wage had no effect at all." Do you agree?</li>
     </ol>
   </section>
 </main>
@@ -375,11 +378,13 @@
   function drawLines() {
     const svg = document.getElementById("lines"); svg.innerHTML = "";
     const d = RESULTS.chart.none[sample];
-    const W = 760, H = 340, L = 46, R = 360, Tp = 18, B = 40;
+    const narrow = window.innerWidth < 700;
+    const W = narrow ? 420 : 760, H = 340, L = 46, R = narrow ? 40 : 360, Tp = 18, B = 40;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const cf = d.nj_before + (d.pa_after - d.pa_before);
     const vals = [d.pa_before, d.pa_after, d.nj_before, d.nj_after, cf];
     let ymin = Math.max(0, Math.floor(Math.min(...vals) / 2) * 2 - 2), ymax = Math.ceil(Math.max(...vals) / 2) * 2 + 2;
-    const xs = [L + 60, W - R];
+    const xs = [L + (narrow ? 40 : 60), W - R - (narrow ? 20 : 0)];
     const y = v => Tp + (ymax - v) / (ymax - ymin) * (H - Tp - B);
     const step = (ymax - ymin) > 16 ? 4 : 2;
     for (let v = ymin; v <= ymax; v += step) {
@@ -387,7 +392,7 @@
       el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end" }, svg, v);
     }
     el("text", { x: 12, y: (Tp + H - B) / 2, transform: `rotate(-90 12 ${(Tp + H - B) / 2})`, "text-anchor": "middle" }, svg, "Workers per restaurant");
-    ["Before: Feb–Mar 1992", "After: Nov–Dec 1992"].forEach((t, i) => el("text", { x: xs[i], y: H - B + 24, "text-anchor": "middle", class: "lbl" }, svg, t));
+    (narrow ? ["Before", "After"] : ["Before: Feb–Mar 1992", "After: Nov–Dec 1992"]).forEach((t, i) => el("text", { x: xs[i], y: H - B + 24, "text-anchor": "middle", class: "lbl" }, svg, t));
 
     // lines
     el("line", { x1: xs[0], x2: xs[1], y1: y(d.nj_before), y2: y(cf), stroke: "var(--nj)", "stroke-width": 2, "stroke-dasharray": "6 5" }, svg);
@@ -423,7 +428,7 @@
     ].map(o => ({ ...o, py: y(o.v) })).sort((p, q) => p.py - q.py);
     for (let i = 1; i < labels.length; i++) if (labels[i].py - labels[i - 1].py < 18) labels[i].py = labels[i - 1].py + 18;
     const lx = bx + 14;
-    labels.forEach(o => {
+    if (!narrow) labels.forEach(o => {
       el("line", { x1: lx, x2: lx + 16, y1: o.py, y2: o.py, stroke: o.c, "stroke-width": 2.5, "stroke-dasharray": o.dash ? "5 4" : "none" }, svg);
       el("text", { x: lx + 22, y: o.py + 4, class: "lbl" }, svg, o.t);
     });
@@ -444,7 +449,8 @@
   function drawPrecision() {
     const svg = document.getElementById("precision"); svg.innerHTML = "";
     const rows = sample === "all" ? ["all"] : ["all", sample];
-    const W = 760, L = 200, R = 200, Tp = 26, rowH = 46, B = 40;
+    const narrow = window.innerWidth < 700;
+    const W = narrow ? 420 : 760, L = narrow ? 120 : 200, R = narrow ? 20 : 200, Tp = 26, rowH = 46, B = 40;
     const nR = rows.length, H = Tp + rowH * nR + B;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const xmin = -8, xmax = 12;
@@ -462,7 +468,7 @@
       el("text", { x: 0, y: cy + 5, class: "lbl", "font-weight": main ? 700 : 400 }, g, NAMES[k]);
       el("line", { x1: x(Math.max(d.lo, xmin)), x2: x(Math.min(d.hi, xmax)), y1: cy, y2: cy, stroke: col, "stroke-width": 8, "stroke-linecap": "round", opacity: .35 }, g);
       el("circle", { cx: x(d.est), cy, r: 8, fill: col, stroke: "#fff", "stroke-width": 2 }, g);
-      el("text", { x: W, y: cy + 5, "text-anchor": "end", class: "lbl" }, g, `${signed(d.est)}  (${signed(d.lo)} to ${signed(d.hi)})`);
+      if (!narrow) el("text", { x: W, y: cy + 5, "text-anchor": "end", class: "lbl" }, g, `${signed(d.est)}  (${signed(d.lo)} to ${signed(d.hi)})`);
       el("rect", { x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent" }, g);
       bindTip(g, `<b>${NAMES[k]}</b>, ${SPEC_TEXT[spec]}<br>Effect: ${signed(d.est)} workers<br>95% interval: ${signed(d.lo)} to ${signed(d.hi)}<br>Standard error: ${f2(d.se)}, p-value: ${d.p.toFixed(3)}<br>${d.n} restaurants`);
     });
@@ -482,6 +488,7 @@
   document.querySelectorAll("#sample button").forEach(b => b.addEventListener("click", () => { sample = b.dataset.sample; update(); }));
   document.querySelectorAll("#spec button").forEach(b => b.addEventListener("click", () => { spec = b.dataset.spec; update(); }));
   update();
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(update, 150); });
 })();
 </script>
 </body>
